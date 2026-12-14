@@ -2,6 +2,10 @@
 
 function ConvertTo-WtArg([string]$s) { '"' + ($s -replace '"', '\"') + '"' }
 
+# Tab commands are passed encoded: with plain -Command the inner quotes are lost on the way through wt.exe, so
+# --remote-control "Two Words" arrived unquoted and "Words" was sent to the conversation as a prompt.
+function ConvertTo-EncodedCommand([string]$s) { [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($s)) }
+
 # $Specs: objects with Title, Cwd, Command (what to run inside the tab). Adds a Dispatcher tab first if -WithDispatcher.
 function Open-ClaudeTabs($Specs, [switch]$WithDispatcher) {
     $parts = @()
@@ -10,7 +14,7 @@ function Open-ClaudeTabs($Specs, [switch]$WithDispatcher) {
         $parts += "new-tab --title Dispatcher -d $(ConvertTo-WtArg $env:USERPROFILE) powershell -NoExit -ExecutionPolicy Bypass -File $(ConvertTo-WtArg $d)"
     }
     foreach ($s in $Specs) {
-        $parts += "new-tab --title $(ConvertTo-WtArg $s.Title) -d $(ConvertTo-WtArg $s.Cwd) powershell -NoExit -Command $(ConvertTo-WtArg $s.Command)"
+        $parts += "new-tab --title $(ConvertTo-WtArg $s.Title) -d $(ConvertTo-WtArg $s.Cwd) powershell -NoExit -EncodedCommand $(ConvertTo-EncodedCommand $s.Command)"
     }
     if (-not $parts) { return }
     Start-Process wt.exe -ArgumentList ('-w claude ' + ($parts -join ' ; '))

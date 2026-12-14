@@ -61,3 +61,7 @@ Tabs open in a window named `claude` (`wt -w claude`). Windows Terminal reuses t
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall -Purge
 ```
+
+## A conversation starts with a stray word or two
+
+The Remote Control name lost its quotes on the way into the tab, so the extra words were sent as a prompt. Fixed by passing tab commands with `-EncodedCommand`; re-run `install.ps1` if you have an older copy.
